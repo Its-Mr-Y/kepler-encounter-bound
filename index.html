@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore the sharp two-sample bound for Kepler encounters. Vary the orbit and sample timing, read the paper and inspect the Lean proof.">
+<title>Between observations · Kepler encounters</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071422'/%3E%3Ccircle cx='16' cy='16' r='10' stroke='%236fe0c8' stroke-width='2' fill='none'/%3E%3Ccircle cx='23' cy='9' r='4' fill='%23ffbd74'/%3E%3C/svg%3E">
+<script defer src="model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="https://github.com/Its-Mr-Y/0RB1T"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="18" cy="18" rx="18" ry="6" stroke="currentColor" fill="none" transform="rotate(-36 18 18)"/><circle cx="28" cy="10" r="3.5" fill="var(--mint)"/></svg>0RB1T <span>Research / 02</span></a>
+<nav><a href="#method">Theorem</a><a href="paper/encounter.pdf">Paper ↗</a><a href="https://github.com/Its-Mr-Y/kepler-encounter-bound/tree/main/verification">Lean proof ↗</a><a href="https://github.com/Its-Mr-Y/kepler-encounter-bound">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<div><h1>Between observations</h1>
+<p>Two satellites pass within <strong>1.5 km</strong>. If we look only once a minute, how far apart could they appear at <strong>both</strong> observations?</p></div>
+<div class="headline"><div class="eyebrow"><i></i>60 s · 1.5 km · Lean verified</div><div>539.346<span>10165…</span> <small>km</small></div></div>
+</section>
+<div class="preset" role="group" aria-label="Example encounters">
+<button data-case="optimum" aria-pressed="true">Maximum</button><button data-case="rounding">Rounding trap</button><button data-case="shifted">Early pass</button><button data-case="circle">Circular orbits</button>
+</div>
+<div class="workspace">
+<section class="plot" aria-label="Encounter animation and distance chart">
+<div class="viewhead"><div class="eyebrow" id="viewTitle">Tangent plane</div><div class="seg"><button id="zoom" aria-pressed="true">Encounter</button><button id="full" aria-pressed="false">Full orbit</button></div></div>
+<div class="scene"><canvas id="sky" role="img" aria-label="Positions of bodies A and B, with the line of their separation"></canvas>
+<div class="legend"><span>A</span> <span>B</span></div><div id="projection">Looking down the periapsis axis</div></div>
+<div class="readouts"><div>Separation <b id="range"></b></div><div>Relative speed <b id="speed"></b></div><div>Elapsed <b id="elapsed"></b></div></div>
+<div class="charthead"><span>Distance between bodies · km</span><span class="filter">450 km filter</span></div>
+<canvas id="history" role="img" aria-label="Sample interval with time along the horizontal axis and separation in kilometres along the vertical axis"></canvas>
+<div class="transport"><button id="play" aria-label="Play encounter">▶ Play</button>
+<input type="range" aria-label="Time in sample gap" min="0" max="10000" step="1" id="time" value="0">
+<select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="10">10×</option></select></div>
+<div class="jump"><button data-jump="start">↤ First sample</button><button data-jump="pass">Closest approach</button><button data-jump="end">Last sample ↦</button></div>
+</section>
+<section class="settings" aria-label="Example parameters and measurements">
+<div class="controls">
+<h2>Set up the pass</h2>
+<label for="gap">Sample interval <output id="gapOut"></output></label><input id="gap" type="range" min="1" max="64" step="1">
+<label for="miss">Closest distance <output id="missOut"></output></label><input id="miss" type="range" min="0" max="63.7" step="0.1">
+<label for="axis">Example semimajor axis <output id="axisOut"></output></label><input id="axis" type="range" min="6371" max="9000" step="0.0001">
+<label for="phase">Time of closest pass <output id="phaseOut"></output></label><input id="phase" type="range" min="0" max="100" step="1">
+</div>
+<div class="results" aria-live="polite">
+<h2>What the samples see</h2>
+<dl><dt>First</dt><dd id="first"></dd><dt>Last</dt><dd id="last"></dd><dt class="marked">Smaller reading</dt><dd class="marked" id="smaller"></dd><dt>Limit at 9,000 km cap</dt><dd id="bound"></dd></dl>
+<p id="message"></p>
+</div>
+<div class="actions"><button id="share">Copy link</button><button id="csv">Export CSV ↓</button></div>
+</section>
+</div>
+<section id="method">
+<div><div class="eyebrow">01 / Interpretation</div><h2>Why both samples matter</h2>
+<p>A filter in <a href="https://github.com/Its-Mr-Y/0RB1T/blob/3bc821d79e800d86f37b2a9b63353f470ea85b52/src/sim/emergent.odin#L447-L523">0RB1T</a> skips pairs beyond 450 km at a sample. Try <button class="inline" data-case="rounding">Rounding trap</button>. Even with axes just below 9,000 km, both readings can exceed 539.346 km. Advance to closest approach to see what the samples miss.</p>
+<p>Move the pass earlier. One observation gets farther away, but the other gets closer. The smaller reading determines whether <em>both</em> can be outside the cutoff.</p></div>
+<div><div class="eyebrow">02 / Theorem</div><h2>What Lean checked</h2>
+<p>For a 60 s interval and a pass within 1.5 km, the largest possible smaller reading lies strictly between <strong>539.346101650</strong> and <strong>539.346101651 km</strong>. Allowing axes equal to 9,000 km gives a maximum. With both axes strictly below the cap, the same limit can be approached but never reached.</p>
+<p>The proof covers arbitrary planes, phases and allowed eccentricities. The demo varies a symmetric family with fixed periapsis. It computes each state from Kepler’s equation in floating point. The limit in the panel follows your interval and miss distance. The 450 km comparison considers only this pair at the two endpoints.</p></div>
+<div><div class="eyebrow">03 / Geometry</div><h2>How to read the views</h2>
+<p>The encounter view projects onto the plane perpendicular to the common reference axis. It preserves the entire separation. The full-orbit view looks along the small out-of-plane offset, so both paths project onto the same ellipse. The inset enlarges the pass. Markers are enlarged.</p>
+<p>The model uses independent point masses, a 6,371 km periapsis floor and μ = 398,600.4418 km³/s². It allows surface contact and omits drag and perturbations. This is a mathematical illustration and cannot certify game behavior or flight safety.</p></div>
+</section>
+</main>
+<footer><div class="wrap"><span>Its-Mr-Y · AI-assisted preprint</span><nav><a href="paper/encounter.pdf">Read PDF</a><a href="https://github.com/Its-Mr-Y/kepler-encounter-bound/blob/main/verification/Reviews.md">36 AI reviews</a><a href="https://github.com/Its-Mr-Y/kepler-encounter-bound/blob/main/SOURCES.md">Sources</a></nav></div></footer>
+</body></html>

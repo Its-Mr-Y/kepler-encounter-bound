@@ -1,0 +1,44 @@
+'Encounter.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.gate_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.attaining_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.gate_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.strictCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.encounter539' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.unattained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+Encounter.Earth.result :
+  539.346101650 < Encounter.Earth.G ∧
+    Encounter.Earth.G < 539.346101651 ∧
+      IsGreatest (Encounter.Earth.readings False) Encounter.Earth.G ∧
+        IsLUB (Encounter.Earth.readings True) Encounter.Earth.G ∧
+          (∀ z ∈ Encounter.Earth.readings True, z < Encounter.Earth.G) ∧
+            ∃ z ∈ Encounter.Earth.readings True, 539.346 < z
+def Encounter.Earth.readings : Prop → Set ℝ :=
+fun strictAxis =>
+  {z |
+    ∃ u v s,
+      (strictAxis → Encounter.Earth.α < u.b ∧ Encounter.Earth.α < v.b) ∧
+        (∃ t ∈ Set.Icc s (s + 60), Encounter.Earth.distanceKm u v t ≤ 1.5) ∧
+          z = min (Encounter.Earth.distanceKm u v s) (Encounter.Earth.distanceKm u v (s + 60))}
+'Encounter.Earth.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.periapsis_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Encounter.sharp {α : ℝ} (c : Encounter.Limits α) {m h : ℝ} (ht : Encounter.short h) (hm : Encounter.small m) :
+  IsGreatest (Encounter.candidates α h m) (Encounter.gateSq c h m)
+Encounter.strictCap {α m h : ℝ} (c : Encounter.Limits α) (lt : α < 1) (ht : Encounter.short h)
+  (hm : Encounter.small m) : IsLUB (Encounter.openCandidates α h m) (Encounter.gateSq c h m)
+Encounter.Earth.encounter539 :
+  539.346101650 < Encounter.Earth.G ∧
+    Encounter.Earth.G < 539.346101651 ∧
+      IsGreatest (Encounter.Earth.km '' Encounter.candidates Encounter.Earth.α Encounter.Earth.h Encounter.Earth.m)
+          Encounter.Earth.G ∧
+        IsLUB (Encounter.Earth.km '' Encounter.openCandidates Encounter.Earth.α Encounter.Earth.h Encounter.Earth.m)
+            Encounter.Earth.G ∧
+          ∀ (u v : Encounter.Orbit Encounter.Earth.α) (s : ℝ),
+            (∃ t ∈ Set.Icc s (s + 60), Encounter.Earth.distanceKm u v t ≤ 1.5) →
+              min (Encounter.Earth.distanceKm u v s) (Encounter.Earth.distanceKm u v (s + 60)) ≤ Encounter.Earth.G
+'Encounter.Earth.encounter539' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Encounter.Earth.rounding' depends on axioms: [propext, Classical.choice, Quot.sound]

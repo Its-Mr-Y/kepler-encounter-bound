@@ -1,0 +1,346 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,top=0.96in,bottom=0.95in,headheight=16pt,headsep=20pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,lmodern,fancyhdr}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{142C41}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{slate}{HTML}{445E71}
+\hypersetup{pdftitle={A sharp two-sample bound for Kepler encounters},pdfauthor={Its-Mr-Y},linkcolor=sea,urlcolor=sea,citecolor=sea}
+\linespread{1.075}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\head}[2]{\phantomsection\pdfbookmark[1]{#2}{sec#1}{\color{sea}\sffamily\bfseries\small #1\quad / \quad}\textsf{\LARGE\bfseries #2}\par\vspace{5pt}}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\color{sea}\sffamily\bfseries\large #1}\par}
+\newcommand{\fig}[3]{\par\vspace{4pt}\includegraphics[width=\linewidth]{#1.pdf}\par{\small\color{slate}\textsf{\bfseries Figure #2.} #3\par}}
+\newcommand{\refcode}[1]{\texttt{\small #1}}
+\newcommand{\why}[1]{{\color{sea}\sffamily\bfseries #1}\enspace}
+\newcommand{\repo}{https://github.com/Its-Mr-Y/kepler-encounter-bound}
+\newcommand{\src}[2]{\href{\repo/blob/main/verification/Encounter539.lean\#L#1}{\refcode{#2}}}
+\newcommand{\site}{https://its-mr-y.github.io/kepler-encounter-bound/}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{sea}0RB1T\quad / \quad ORBITAL MECHANICS}
+\fancyhead[R]{\footnotesize\sffamily\color{slate}RESEARCH NOTE 02\quad / \quad PREPRINT}
+\fancyfoot[L]{\footnotesize\sffamily\color{slate}Its-Mr-Y\quad / \quad Kepler encounters}
+\fancyfoot[R]{\footnotesize\sffamily\color{slate}28 DEC 2026\qquad\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\raggedbottom
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{The two-sample problem}{intro}
+{\sffamily\bfseries\fontsize{27}{30}\selectfont A sharp two-sample bound\\for Kepler encounters\par}
+\vspace{3pt}
+{\sffamily\color{slate}Its-Mr-Y\quad $\cdot$ \quad AI-assisted research\quad $\cdot$ \quad
+\href{\site}{Interactive simulation}\quad $\cdot$ \quad \href{\repo}{Source and proof}\par}
+\vspace{6pt}
+\why{Abstract}
+Two point masses follow independent Kepler ellipses about the same center. If they pass within a prescribed distance during a short interval, how large can the \emph{smaller} of the endpoint distances be? We give a sharp formula under a periapsis floor and a semimajor-axis cap. The upper bound follows by comparing squared distances in both directions from a time of closest approach. Two opposed motions at periapsis attain it. A strict cap gives the same supremum without attainment. A Lean~4 proof covers arbitrary orbital planes, the timing of the pass and a rigorous numerical enclosure.
+
+\fig{pass}{1}{A pass hidden between two samples. In the maximizing example the bodies are 1.5 km apart after 30 s. The two endpoint readings agree by symmetry. Values beside the endpoints are rounded for display.}
+
+\sub{The question behind the calculation}
+A conjunction scan in the game 0RB1T uses a 60 s grid. At a sample it skips a pair more than 450 km apart before refining the approach [1]. A close pass can occur inside that gap. The relevant quantity is the smaller endpoint reading, since exceeding a cutoff at \emph{both} ends is exactly what defeats this particular test.
+
+For the parameters on page 9, the limiting reading $G$ in kilometres satisfies
+\[
+   \color{sea}\boxed{\displaystyle 539.346101650 < G < 539.346101651 .}
+\]
+The three-decimal value 539.346 km rounds down. Even if each axis is strictly below 9,000 km, the rounded value can miss a pass. This statement concerns an idealized filter on a complete interval. Other parts of the game require separate analysis.
+\newpage
+\head{1}{Model and main theorem}
+Use a length unit $R>0$ and time unit $\tau=\sqrt{R^3/\mu}$, where $\mu>0$ is the common gravitational parameter. The proof uses dimensionless variables. Figure 2 shows the dimensional example on page 9. Let $A$ be the upper bound on semimajor axis and set $\alpha=1/A$. The ranges are
+\begin{equation}
+  1\le A\le 3/2,\qquad 0<h\le 0.04,\qquad 0\le m\le 0.01 .
+\end{equation}
+An admissible trajectory is a twice differentiable map $x:\mathbb R\to\mathbb R^3$ with radius $r=\norm{x}>0$ and constant reciprocal semimajor axis $b\in[\alpha,1]$ satisfying
+\begin{equation}
+ x''=-x/r^3,\qquad \norm{x'}^2=2/r-b,\qquad \norm{x\times x'}^2\ge2-b .
+\end{equation}
+For an ellipse with periapsis $q$, the angular momentum squared is $q(2-bq)$. Its difference from $2-b$ is $(q-1)(2-bq-b)$. Since $bq\le1$ and $b\le1$, the cutoff is equivalent to $q\ge1$ (the second factor is positive when $q<1$). The formal model takes (2) as data. The turning-radius interpretation uses this identity explicitly.
+
+For two such trajectories let $Q(t)=\norm{x_1(t)-x_2(t)}^2$. Consider all pairs and all observation intervals $[s,s+2h]$ for which some $t$ in the interval satisfies $Q(t)\le m^2$. Write
+\[
+    D=\min\{\sqrt{Q(s)},\sqrt{Q(s+2h)}\}.
+\]
+Both positions in each distance are evaluated at the same instant.
+
+\sub{Theorem 1 \quad Sharp endpoint distance}
+Let $E(t)$ be the unique real solution of Kepler's equation at the cap and set
+\begin{align}
+ E-(1-\alpha)\sin E&=\alpha^{3/2}t ,\\
+ X(t)&=\frac{\cos E-(1-\alpha)}{\alpha},\qquad
+ Y(t)=\sqrt{\frac{2-\alpha}{\alpha}}\sin E .
+\end{align}
+Then the set of possible $D$ has greatest element
+\begin{equation}
+ \color{sea}\sqrt{F_m(h)},\qquad F_m(t)=m^2 X(t)^2+4Y(t)^2 .
+\end{equation}
+If $A>1$ and both semimajor axes must be strictly less than $A$, this number is the least upper bound and is never attained.
+
+\sub{What the quantifiers allow}
+The two axes can differ, as can the planes, eccentricities, senses of travel and phases. The encounter may be at either sample and its minimum distance can be zero. For physical units the answer is $R\sqrt{F_m(h)}$, with sample interval $2h\tau$ and distance threshold $Rm$. The result describes a worst case over the entire orbit class, without a probability model or observational errors.
+\newpage
+\head{2}{A pair that attains the bound}
+Put $e=1-\alpha$. The derivative of $u-e\sin u$ is at least $\alpha>0$, and its difference from $u$ is bounded. Thus (3) has a unique solution on the real line, with $E$ odd. The usual eccentric-anomaly coordinates [4] in (4) satisfy
+\[
+ \ell=\sqrt{X^2+Y^2}=\frac{1-e\cos E}{\alpha},\qquad
+ E'=\frac{\sqrt{\alpha}}{\ell},\qquad
+ (X'',Y'')=-\frac{(X,Y)}{\ell^3}.
+\]
+Indeed $X'=-\sin E/(\sqrt{\alpha}\ell)$ and $Y'=\sqrt{2-\alpha}\cos E/\ell$. These give squared speed $2/\ell-\alpha$ and squared angular momentum $2-\alpha$. At zero the position is $(1,0)$ and the velocity is $(0,\sqrt{2-\alpha})$.
+
+\sub{Opposite tangential velocities}
+Set $d=m/2$ and $c=\sqrt{1-d^2}$. Embed the reference motion in two planes by
+\begin{equation}
+ x_1=(cX,Y,dX),\qquad x_2=(cX,-Y,-dX).
+\end{equation}
+The embeddings preserve inner products, so both trajectories satisfy (2). Their squared separation is $F_m$. Its values at $\pm h$ agree. We verify below that $F_m(t)\ge m^2+3t^2$ for $\abs t\le0.08$, so the midpoint is a true minimum with distance $m$.
+
+\fig{timing}{2}{Effect of shifting the pass within a 60 s gap for the pair (6). The horizontal coordinate is the time of the pass measured from the first observation. The solid curve follows the smaller reading. The two dashed continuations show the larger one.}
+
+\sub{Why the construction alone is insufficient}
+Symmetry settles the best timing within this example. A different orbit can have a larger radial velocity on one side of a close approach. The upper bound must also handle that possibility. Sections 3--7 derive the necessary comparison. All decimal constants in the estimates denote exact rationals.
+\newpage
+\head{3}{Centering at the true minimum}
+Write $y_i=r_i^2$, $f_i=r_i^{-3}$ and $v_i=x_i'$. For either trajectory, suppress the index. Equation (2) and the squared cross-product identity give
+\[
+ 0\le (y')^2/4\le 2r-br^2-(2-b)=(r-1)(2-b-br).
+\]
+It follows that $1\le r\le2/b-1\le2$. As $2-b-br\le2/3$ and $r+1\ge2$, we have
+\begin{equation}
+ (y')^2\le\tfrac43(y-1),\qquad y''=2/r-2b .
+\end{equation}
+The latter identity follows by differentiating $x\cdot x$ twice. In particular these estimates impose no common plane.
+
+\sub{Growth of the reference distance}
+For any $0\le u\le m$ write $F=F_u$. On $\abs t\le0.08$ we have $0.996\le X\le1$, $\abs{X'}\le\abs t$, $\abs Y\le1.16\abs t$ and $\abs{Y'-Y'(0)}\le0.58t^2$. Indeed $\ell\ge1$ bounds $\abs{X''}$ by one, and the speed bound gives $\abs{Y'}\le\sqrt{2-\alpha}$. Now integrate $\abs{Y''}\le\abs Y$. Substitution into $F$ and its second derivative gives
+\[
+ 0\le F\le0.035,\quad 6\le F''\le12,\quad
+ F(t)-F(s)\ge3(t^2-s^2)\quad(0\le s\le t\le0.08).
+\]
+On $[0,0.04]$, use $X^2\ge1-t^2$ and $Y\ge(\sqrt{2-\alpha}-0.001)t$ to obtain
+\begin{equation}
+  F(t)\ge u^2+\big(4(2-\alpha)-0.01\big)t^2 .
+\end{equation}
+
+\sub{The separation equation}
+Choose a time of minimum of $Q$ over the compact gap and put $u^2=\min Q$, $u\ge0$. An endpoint minimum gives $D^2=u^2<F(h)$. Otherwise translate the minimum to zero, so $Q'(0)=0$. By time reversal the samples are at $a,-b_*$ with $0<a\le h\le b_*$ and $a+b_*=2h$. We need $D^2\le F(h)$, since $F_u(h)\le F_m(h)$.
+
+Expanding $Q''$ using the equations of motion and the identity for $\norm{v_1-v_2}^2$ in terms of $\norm{v_1+v_2}^2$ yields
+\begin{equation}
+\begin{aligned}
+ Q''={}&8/r_1+8/r_2-4(b_1+b_2)-2\norm{v_1+v_2}^2\\
+ &+(y_1-y_2)(f_2-f_1)-(f_1+f_2)Q .
+\end{aligned}
+\end{equation}
+The radial product is nonnegative. Dropping it would reverse the desired estimate. We first handle large radii, then bound the product together with radial errors.
+
+\why{Where the timing enters} Although the nearer observation is at most $0.04$ from the minimum, the other one can be almost $0.08$ away. This accounts for the longer interval in the estimates used below.
+\newpage
+\head{4}{An inequality exact on the example}
+\why{Large initial radius}
+Using $Q\ge(r_1-r_2)^2$, the second line of (9) is at most
+\[
+ \frac{2(r_1-r_2)^2(r_1+r_2)}{r_1^2r_2^2}
+ \le 2\sum_i(2-2/r_i).
+\]
+Here $(r_1-r_2)^2\le(r_1-1)+(r_2-1)$ and $r_1+r_2\le2r_1r_2$. Hence $Q''\le8(2-\alpha)-2\sum_i(2-2/r_i)$. If some $y_i(0)>1.07$, (7) gives $y_i(t)\ge1.03$ on $[0,a]$. Indeed, setting $w=y_i(0)-1$, a lower bound is $1+w-\sqrt{4w/3}\,t-t^2/2$ since $y_i''\ge-1$. Consequently $2-2/r_i\ge0.011$. Two integrations give $Q(a)\le u^2+(4(2-\alpha)-0.011)a^2<F(h)$ by (8).
+
+\sub{Completing a square}
+Assume henceforth $y_i(0)\le1.07$ for both bodies. Write
+\[
+ L=X'/X,\qquad W=Q-F,\qquad \delta_i=y_i-\ell^2,\qquad
+ C=f_1+f_2+2L^2 .
+\]
+In (9) apply $\norm{v_1+v_2-L(x_1+x_2)}^2\ge0$ and use
+$\norm{x_1+x_2}^2=2(y_1+y_2)-Q$. This replaces the negative velocity term by
+\[
+   2LQ'-4L(y_1'+y_2')+4L^2(y_1+y_2)-2L^2Q .
+\]
+For (6), using $u$ in place of $m$, the sum of positions is $(2cX,0,0)$ and the square vanishes. Subtraction of its exact equation therefore yields
+\begin{align}
+ W''&\le 2LW'-CW+\mathcal R_1+\mathcal R_2,\label{ode}\\
+ \mathcal R_i&=-k\delta_i-4(b_i-\alpha)-4L\delta_i'+6\delta_i^2,\qquad
+ k=\frac{4}{\ell^3}-\frac{3F}{2\ell^5}-4L^2 .\notag
+\end{align}
+
+\sub{Accounting for the remainders}
+For $y\ge1$ the function $2y^{-1/2}$ has second derivative between 0 and $3/2$. Its tangent error at $\ell^2$ is at most $3(y-\ell^2)^2/4$. The term $8/r_i$ thus costs $3\delta_i^2$. Convexity of $y^{-3/2}$ gives the upper tangent estimate for $-F y^{-3/2}$. Finally the radial product in (9) is at most $\tfrac32(y_1-y_2)^2\le3\sum_i\delta_i^2$ by the derivative bound on $y^{-3/2}$. These are the two quadratic allowances in (10).
+
+On this interval $\abs L\le0.081$ and $3.8\le k\le4$. To see the lower bound, use $\ell^2\le1+t^2/3$ from (7) for the reference and $F\le0.035$. Both $k$ and $C$ are bounded, but only $k$ is known to be even in general.
+\newpage
+\head{5}{Reflection controls the radial errors}
+For each orbit put $p_i^2=y_i(0)-1+b_i-\alpha$ with $p_i\ge0$, and $P=p_1+p_2$. We derive estimates on $0\le t\le T=0.08$ for either direction of time. Suppress the orbit index and let $\delta_+(t)=\delta(t)$, $\delta_-(t)=\delta(-t)$. A prime on $\delta_-$ differentiates the reflected function.
+
+\sub{One direction}
+Here $p\le0.65$, $0\le\delta(0)\le0.265p$, $\abs{\delta'(0)}\le1.2p$ and $b-\alpha\le0.65p$ by (7) and $y(0)-1\le0.07$. The radial equation yields
+\[
+  \abs{\delta''}\le\abs\delta+2(b-\alpha).
+\]
+If $N$ is the maximum of $\abs{\delta_\pm}$ in one direction, integrating twice gives
+\[
+ N\le 0.265p+0.096p+0.0032(N+1.3p).
+\]
+Thus in either direction
+\begin{equation}
+ \abs{\delta_\pm}\le0.38p,\quad
+ \delta_\pm\ge\delta(0)-0.102p,\quad
+ \abs{\delta_\pm'}\le1.34p .
+\end{equation}
+
+\sub{Adding the two equations before estimation}
+Let $Z=\delta_++\delta_-$. Then $Z'(0)=0$. The tangent error from page 5 gives
+\[
+ 0\le\delta_\pm''+\ell^{-3}\delta_\pm+2(b-\alpha)
+ \le\tfrac34\delta_\pm^2\le0.11p^2 .
+\]
+Hence $\abs{Z''}\le\abs Z+4.3p^2$. As before, $\max\abs Z\le 2p^2+0.0032(\max\abs Z+4.3p^2)\le 2.1p^2$, where the final bound follows by solving the inequality. Integrating again gives
+\begin{equation}
+ Z\ge2\delta(0)-0.023p^2,\qquad \abs{Z'}\le0.52p^2 .
+\end{equation}
+Apply (11) to (10) first. The terms in $p^2$ have nonpositive sum and the linear terms are at most $(4\cdot0.102+4\cdot0.081\cdot1.34)p$. For the reflected sum, oddness of $L$ puts $Z'$ in the velocity term. By (11)--(12) the coefficient on $p^2$ is at most
+\[
+ -7.6+4\cdot0.023+4\cdot0.081\cdot0.52+12\cdot0.38^2<-5.5 .
+\]
+We have proved the two estimates
+\begin{equation}
+ \color{sea}\mathcal R_i(\pm t)\le0.85p_i,\qquad
+ \mathcal R_i(t)+\mathcal R_i(-t)\le-5.5p_i^2 .
+\end{equation}
+The first-order change with radial velocity disappears in the sum.
+\newpage
+\head{6}{Comparing weighted errors}
+For either direction of time use $W_\pm(t)=W(\pm t)$ and reflect the other quantities consistently. Define the following functions on $[0,T]$, omitting the sign for a fixed direction.
+\[
+  B=1-2t^2,\quad U=W/B,\quad
+  J=\frac{W'B+4tW}{X^2},\quad K=\frac{4-8Lt-CB}{X^2}.
+\]
+We have $U(0)=J(0)=0$. Differentiation and (10) give
+\begin{equation}
+  U'=\frac{X^2}{B^2}J,\qquad
+  J'\le KW+\frac{B}{X^2}(\mathcal R_1+\mathcal R_2).
+\end{equation}
+Here $B\in[0.987,1]$, $X^2/B^2\in[0.98,1.04]$, $B/X^2\in[0.987,1.01]$ and $0\le K\le5$, using $0\le C\le2.02$. Moreover $\abs{K_+-K_-}\le1.2P$ by (11), since each inverse cube changes by at most $1.5\cdot 2\cdot0.38p_i$ between the two directions.
+
+\sub{One-sided increase}
+Let $M=\max U\ge0$ for either direction. Then $W=BU\le M$, and (13)--(14) imply $J'\le5M+0.86P$. Integration gives
+\[
+  M\le0.52\,T^2(5M+0.86P),\qquad M\le0.004P .
+\]
+Using this bound once more in $J'$ and integrating from $s$ to $t$ for $U$ yields
+\begin{equation}
+  U_\pm(t)-U_\pm(s)\le0.55P(t^2-s^2)
+  \qquad (0\le s\le t\le T).
+\end{equation}
+
+\sub{A loss in the reflected sum}
+Now set $M=\max(U_++U_-)\ge0$. Multiplying $W_++W_-\le M$ by the smaller $K$ and using $W_\pm\le0.004P$ for the excess coefficient gives
+\[
+ K_+W_++K_-W_-\le5M+1.2P\cdot0.004P\le5M+0.1P^2 .
+\]
+The reflected forcing in (14) is at most $-2.7P^2$, since $2(p_1^2+p_2^2)\ge P^2$. Hence $(J_++J_-)'\le5M-2.6P^2$. First discard the negative term to obtain $M\le0.52\,T^2\cdot5M$, so $M=0$. Integrating with the negative term restored, use the \emph{lower} bound $0.98$ on $X^2/B^2$ because $J_++J_-\le0$. This proves
+\begin{equation}
+   \color{sea}U_+(t)+U_-(t)\le -1.2P^2t^2 .
+\end{equation}
+Only the sum needs a negative estimate. Either individual error may be positive. Applying the smaller coefficient to the sum above avoids any need for a lower bound on a single error.
+\newpage
+\head{7}{Unequal times and the strict cap}
+If $Q(a)<F(h)$, the nearer sample suffices. Suppose instead $Q(a)\ge F(h)$. Let $\eta=h-a$, $\Delta=b_*^2-a^2=4h\eta$. The reference growth bound on page 4 and (15) imply
+\begin{equation}
+ 3(h^2-a^2)\le W(a)=B(a)U_+(a)\le0.55Pa^2 .
+\end{equation}
+In particular $\eta\le0.1Pa$, since $h+a\ge2a>0$. Also $\Delta\le4(h^2-a^2)\le0.8Pa^2$. These inequalities quantify how close the minimum must be to the midpoint if the nearer reading is large.
+
+\sub{Combining different endpoints}
+Set $u_0=U_+(a)$, $v_0=U_-(a)$ and $z=U_-(b_*)$. By (15)--(16),
+\[
+ u_0+v_0\le-1.2P^2a^2,\qquad z-v_0\le0.55P\Delta .
+\]
+The weights at the two samples differ by $2\Delta$. Since $u_0\le0.004P$, it follows that
+\begin{align*}
+ W(a)+W(-b_*)&=B(b_*)(u_0+z)+2\Delta u_0\\
+ &\le-0.987\cdot1.2P^2a^2+(0.55+0.008)P\Delta\\
+ &\le-0.738P^2a^2\le-12\eta^2 .
+\end{align*}
+The last inequality is strict if $P>0$. On the other hand, the bound $F''\le12$ gives $F(a)+F(b_*)\le2F(h)+12\eta^2$ by Taylor's inequality about $h$. Since $F$ is even, adding these estimates gives
+\[
+ Q(a)+Q(-b_*)\le2F(h).
+\]
+Thus $D^2\le F(h)\le F_m(h)$. If either axis is strictly below the cap, then $P>0$ in the near case and the conclusion is strict. This comparison also shows that equality requires both radii to equal one at the minimum and $a=h$, since equality forces $P=0$ and then (17) forces $a=h$. The large-radius and endpoint cases were already strict. The example on page 3 proves attainment when equality in the cap is allowed.
+
+\sub{Approaching a forbidden axis}
+For $A>1$ choose $A_n=A-(A-1)/(n+1)$, $n\ge1$, and use (6) at each $A_n$. All these axes are strictly below $A$. Each pair has its minimum distance exactly $m$ at the midpoint, independently of $n$. The equation for $E$ depends continuously on $\alpha$ and its left side has derivative at least $2/3$ in $E$. The mean value theorem therefore yields convergence of the roots as $1/A_n\to\alpha$. Formula (5) now gives convergence of the attained readings to $\sqrt{F_m(h)}$. Together with strictness this proves the assertion for the open cap and completes Theorem 1. \hfill$\square$
+\newpage
+\head{8}{The 60-second encounter}
+Take $R=6371$ km, $\mu=398600.4418$ km$^3$/s$^2$, a cap of 9000 km and a miss threshold of 1.5 km. These are fixed model inputs [1]. Then
+\[
+ \alpha=6371/9000,\quad h=30\sqrt{\mu/R^3}\simeq0.03724592,
+ \quad m=1.5/6371 .
+\]
+They lie within (1). Write $M=\alpha^{3/2}h$ and $E=E(h)$. In kilometres the exact answer satisfies
+\begin{equation}
+ G^2=1.5^2\left(\frac{\cos E-(1-\alpha)}{\alpha}\right)^2
+       +4R(18000-R)\sin^2 E .
+\end{equation}
+
+\sub{A rational certificate}
+Since $M^2=900\mu/9000^3$ and $M>0$, comparison of squares gives
+$0.022183311539628<M<0.0221833115396282$. Bound sine at the two proposed endpoints using its degree-seven lower and degree-nine upper Taylor polynomials. Lean proves the inequalities by successive differentiation and comparison at zero. Monotonicity of (3) then gives
+\[
+  0.031335162943318<E<0.031335162943319 .
+\]
+Using the unit Lipschitz bound for sine and the positive sign of cosine yields
+\[
+ \begin{aligned}
+  0.031330035235150&\le\sin E\le0.031330035235153,\\
+  0.99950909395170&\le\cos E\le0.99950909395172 .
+ \end{aligned}
+\]
+Substitution in (18) and squaring the positive endpoints gives the enclosure on page 1. Its width is one micrometre. It measures the precision of the evaluation at fixed inputs. The enclosure says nothing about the uncertainty of an actual orbit.
+
+\sub{Reading the last metre}
+The exact bound exceeds 539.346 km by just over 10.165 cm. The strict-cap supremum property proves existence of pairs above that decimal. The next whole-metre cutoff is 539.347 km. For an ideal test that discards only readings strictly greater than its cutoff, this rounds in the conservative direction.
+
+\smallskip
+{\small\sffamily
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+Example & Axis (km) & Pass time (s) & Smaller reading (km)\\ \hline
+Closed cap & 9000 & 30 & 539.3461017\\
+Strict cap & 8999.9999 & 30 & 539.3461000\\
+Early pass & 9000 & 18 & 323.6577655\\
+Circular & 6371 & 30 & 474.4801902\\ \hline
+\end{tabular*}\par}
+{\small\color{slate}Numerical examples from (6), rounded to seven places. The formal strict-cap counterexample is existential. The displayed strict pair is a floating-point illustration.\par}
+\newpage
+\head{9}{Verification and context}
+\why{Related work}
+Velocity and acceleration limits already play a role in conjunction screening [2,3]. For instance, the escape-speed screen in [3, \S2.2] adds an escape speed times the sample interval to the miss threshold. Here a speed bound $v$ for each object gives $D_{\rm km}\le1.5+60v$, since a sample lies within 30 s of the pass. Escape speed at $R$ gives about 672.67 km. Using $v=\sqrt{\mu(2/R-1/9000)}$ from the axis cap gives about 540.97 km. Theorem 1 resolves the smaller extremal value and supplies a matching trajectory pair. The \href{\repo/blob/main/verification/PriorWork.md}{literature record} lists additional leads, including the 2002 Smart Sieve paper whose full text was unavailable. No claim of historical priority is made.
+
+\sub{How to audit the proof}
+The file \href{\repo/blob/main/verification/Encounter539.lean}{\refcode{Encounter539.lean}} uses Lean 4.37.1 and pinned Mathlib [5]. The declaration links below point into the source. From the \refcode{verification} directory, run \refcode{lake exe cache get}, \refcode{lake build Encounter539}, \refcode{lake env lean Encounter539.lean} and \refcode{lake env leanchecker Encounter539}. The recorded replay used installed dependencies. The final axiom report lists \refcode{propext}, \refcode{Classical.choice} and \refcode{Quot.sound}.
+
+{\small\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\hline
+\textsf{Mathematical step} & \textsf{Selected declarations in namespace Encounter}\\\hline
+Model and periapsis & \src{1145}{Orbit}, \src{1267}{physical}, \src{2115}{periapsis\_iff}\\
+Comparison and reflection & \src{629}{errorODE}, \src{652}{resBoth}, \src{963}{bothBound}, \src{974}{asymmetry}\\
+Universal bound and witness & \src{1532}{gate\_upper}, \src{1537}{attaining\_pair}, \src{1564}{sharp}\\
+Strict cap and Earth result & \src{1647}{strictCap}, \src{2091}{noMaximum}, \src{1856}{Earth.certified}, \src{2183}{Earth.result}\\\hline
+\end{tabular*}\par}
+\sub{Limits and disclosure}
+The model admits surface contact and ignores atmosphere, perturbations, object size and uncertainty. The game has additional filters and does not enforce this periapsis floor. This proof certifies neither a full program nor operational safety. AI assisted the derivation, formalization, writing and implementation. The \href{\repo/blob/main/verification/Reviews.md}{36 separate FreeHand reviews} used one model, GPT-6.3-Astra at low effort, with directed prompts. They did not run Lean or search the web. Human peer review remains open.
+
+\sub{References and primary materials}
+{\small
+[1] Its-Mr-Y. \emph{0RB1T}, revision \refcode{3bc821d}. \href{https://github.com/Its-Mr-Y/0RB1T/blob/3bc821d79e800d86f37b2a9b63353f470ea85b52/src/sim/emergent.odin\#L447-L523}{Conjunction scan} and \href{https://github.com/Its-Mr-Y/0RB1T/blob/3bc821d79e800d86f37b2a9b63353f470ea85b52/src/sim/solar_system.odin\#L96-L98}{Earth parameters}.\par
+[2] D. Escobar Antón et al. \href{https://conference.sdo.esoc.esa.int/proceedings/sdc5/paper/22/SDC5-paper22.pdf\#page=4}{\emph{closeap: GMV's solution for collision risk assessment}}. Fifth European Conference on Space Debris, 2009, p.~4.\par
+[3] S. Singh. \href{https://www.hou.usra.edu/meetings/orbitaldebris2019/orbital2019paper/pdf/6158.pdf\#page=3}{\emph{Close Approach Prediction Software: CLAPS}}. First International Orbital Debris Conference, paper 6158, 2019, \S\S2.2--2.3.\par
+[4] JPL Solar System Dynamics. \href{https://ssd.jpl.nasa.gov/planets/approx_pos.html}{\emph{Approximate Positions of the Planets}}, eccentric anomaly and orbital-plane coordinates.\par
+[5] \href{https://github.com/leanprover/lean4/tree/6be762c4573d467cf3159beda61a8e74cc269a36}{Lean 4.37.1} and \href{https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf}{Mathlib revision 58f6e1a}. See also the \href{\repo/blob/main/SOURCES.md}{source index}.\par}
+\end{document}
+

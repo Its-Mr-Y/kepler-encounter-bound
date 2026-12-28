@@ -1,0 +1,23 @@
+Verification of the standalone Encounter539 module
+
+Source SHA-256   2ca351f47e70c8781c847fde3cd32ac367e1c0d145c2e775d27c9ee9b251a3de
+Lean             4.37.1, x86_64-w64-windows-gnu, Release
+Lean commit      6be762c4573d467cf3159beda61a8e74cc269a36
+Mathlib commit   58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
+
+With only compiled Mathlib dependencies on LEAN_PATH
+lean.exe -j3 -M5400 -o Encounter539.olean Encounter539.lean
+Exit 0. See replay.log for compiler output.
+
+With the same dependencies and the compiled module directory on LEAN_PATH
+leanchecker.exe Encounter539
+Exit 0. No diagnostic output. Standard per-module replay, using the installed dependencies.
+
+Final declaration
+Encounter.Earth.result
+Reported axioms   propext, Classical.choice, Quot.sound
+
+The portable packet contains the source and the pinned dependency manifest.
+No precompiled module is required. The review sessions are separate from
+the formal proof. Neither model agreement nor external data supplies premises.
+
