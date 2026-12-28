@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please credit Yanni Roguski when citing this research."
+title: "A sharp two-sample bound for Kepler encounters"
+authors:
+  - family-names: Roguski
+    given-names: Yanni
+repository-code: "https://github.com/Its-Mr-Y/kepler-encounter-bound"
+url: "https://its-mr-y.github.io/kepler-encounter-bound/"
+date-released: 2026-12-28
+version: "1.0.1"
+preferred-citation:
+  type: report
+  title: "A sharp two-sample bound for Kepler encounters"
+  authors:
+    - family-names: Roguski
+      given-names: Yanni
+  year: 2026
+  url: "https://its-mr-y.github.io/kepler-encounter-bound/paper/encounter.pdf"

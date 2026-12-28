@@ -1,6 +1,6 @@
 # A sharp two-sample bound for Kepler encounters
 
-**0RB1T research note 02** · Its-Mr-Y · 28 December 2026 · AI-assisted preprint
+**0RB1T research note 02** · Yanni Roguski · 28 December 2026 · AI-assisted preprint
 
 [Try the interactive simulation](https://its-mr-y.github.io/kepler-encounter-bound/) · [Read the paper](paper/encounter.pdf) · [Inspect the Lean proof](verification/Encounter539.lean#L2183) · [Read the reviews](verification/Reviews.md) · [Sources](SOURCES.md)
 
@@ -52,6 +52,6 @@ The source was compiled against the pinned Mathlib build. A separate module repl
 
 AI assisted with mathematical development, formalization, review, software and writing. The [36 targeted FreeHand sessions](verification/reviews.json) used the same underlying model in separate contexts. Their [assignments, findings and limitations](verification/Reviews.md) are public. A [limited literature comparison](verification/PriorWork.md) identified related screening methods. Human peer review and historical priority remain open. References to equivalent earlier results and corrections are welcome through [Issues](https://github.com/Its-Mr-Y/kepler-encounter-bound/issues).
 
-**Suggested citation** — Its-Mr-Y (2026). *A sharp two-sample bound for Kepler encounters*. 0RB1T Research Note 02, preprint, version 1.0. [Paper, software and formal proof](https://github.com/Its-Mr-Y/kepler-encounter-bound/releases/tag/v1.0.0).
+**Suggested citation** — Yanni Roguski (2026). *A sharp two-sample bound for Kepler encounters*. 0RB1T Research Note 02, preprint, version 1.0.1. [Paper, software and formal proof](https://github.com/Its-Mr-Y/kepler-encounter-bound/releases/tag/v1.0.1).
 
 [Research note 01 · Five stationary pairs](https://github.com/Its-Mr-Y/five-stationary-pairs) addresses a separate geometric problem.

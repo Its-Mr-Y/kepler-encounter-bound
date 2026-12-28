@@ -27,7 +27,7 @@ def graph(name, height, heading):
     global c
     c = canvas.Canvas(str(base / (name+'.pdf')), pagesize=(462, height), invariant=1)
     c.setTitle(heading)
-    c.setAuthor("Its-Mr-Y")
+    c.setAuthor("Yanni Roguski")
     c.setFillColor(HexColor('#F3F8FA'))
     c.roundRect(0,0,462,height,6,fill=1,stroke=0)
     c.setLineCap(1)
